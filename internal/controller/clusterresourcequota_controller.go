@@ -278,7 +278,11 @@ func (r *ClusterResourceQuotaReconciler) Reconcile(ctx context.Context, req ctrl
 			metrics.CRQUsage.WithLabelValues(crq.Name, ns, string(resourceName)).Set(percentOfHard(used, hard))
 		}
 	}
-	owner := crq.Annotations[quotav1alpha1.OwnerNamespaceAnnotation]
+	ownNamespace := ""
+	if r.Config != nil {
+		ownNamespace = r.Config.OwnNamespace
+	}
+	owner := crqOwnerNamespace(crq, ownNamespace)
 	metrics.SetCRQOwner(crq.Name, owner)
 	for resourceName, total := range totalUsage {
 		hard := crq.Spec.Hard[resourceName]
@@ -751,4 +755,13 @@ func (r *ClusterResourceQuotaReconciler) installWatches(mgr ctrl.Manager) error 
 		)
 	}
 	return b.Named("clusterresourcequota").Complete(r)
+}
+
+// crqOwnerNamespace returns the CRQ's owner-namespace annotation, or the controller's own namespace when unset.
+// An empty label would make Prometheus (with honorLabels) store the series without a namespace at all.
+func crqOwnerNamespace(crq *quotav1alpha1.ClusterResourceQuota, ownNamespace string) string {
+	if owner := crq.Annotations[quotav1alpha1.OwnerNamespaceAnnotation]; owner != "" {
+		return owner
+	}
+	return ownNamespace
 }

@@ -160,7 +160,7 @@ Default alerts include:
 - `HighAggregationLatency`: Fires when resource aggregation takes longer than the configured threshold.
 - `QuotaControllerDown`: Fires when the controller manager deployment has no ready replicas.
 
-Both CRQ alerts skip `ReportOnly` CRQs. To route them per namespace in Alertmanager, annotate the CRQ with its owner namespace; it becomes the alerts' `namespace` label. The ServiceMonitor scraping the controller needs `honorLabels: true` (the chart's has it), or Prometheus renames the label to `exported_namespace`. CRQs without the annotation keep the controller's namespace and fall to Alertmanager's default route.
+Both CRQ alerts skip `ReportOnly` CRQs. To route them per namespace in Alertmanager, annotate the CRQ with its owner namespace; it becomes the alerts' `namespace` label. The ServiceMonitor scraping the controller needs `honorLabels: true` (the chart's has it), or Prometheus renames the label to `exported_namespace`. CRQs without the annotation carry the controller's namespace. Alerts whose namespace has no matching Alertmanager route go to the default route.
 
 ```yaml
 metadata:

@@ -1816,6 +1816,13 @@ var _ = Describe("Absolute usage metric labels", func() {
 	It("CRQUsed accepts exactly (crq_name, namespace, resource), namespace being the owner", func() {
 		metrics.CRQUsed.WithLabelValues("crq-a", "", "requests.cpu").Set(2)
 	})
+
+	It("uses the owner annotation, falling back to the controller's namespace", func() {
+		crq := &quotav1alpha1.ClusterResourceQuota{}
+		Expect(crqOwnerNamespace(crq, "pac-quota-controller")).To(Equal("pac-quota-controller"))
+		crq.Annotations = map[string]string{quotav1alpha1.OwnerNamespaceAnnotation: "tenant-app"}
+		Expect(crqOwnerNamespace(crq, "pac-quota-controller")).To(Equal("tenant-app"))
+	})
 })
 
 var _ = Describe("calculateObjectCount with unsupported resource", func() {

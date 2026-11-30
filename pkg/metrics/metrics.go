@@ -43,7 +43,7 @@ var (
 		},
 		[]string{labelCRQName, labelResource},
 	)
-	// CRQUsed's namespace is the CRQ's owner namespace (empty if unset), not a namespace it selects.
+	// CRQUsed's namespace is the CRQ's owner namespace (the controller's own if unset), not a namespace it selects.
 	CRQUsed = prometheus.NewGaugeVec(
 		prometheus.GaugeOpts{
 			Name: "pac_quota_controller_crq_used",

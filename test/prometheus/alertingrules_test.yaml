@@ -22,12 +22,25 @@ tests:
         values: 0x143
       - series: pac_quota_controller_crq_report_only{crq_name="app", pod="b"}
         values: _x143 0x168
-      # other: no owner annotation, over hard.
-      - series: pac_quota_controller_crq_used{crq_name="other", resource="pods"}
+      # other: no owner annotation (controller exports its own namespace), over hard.
+      - series: pac_quota_controller_crq_used{crq_name="other", namespace="pac-quota-controller", resource="pods"}
         values: 11x12
       - series: pac_quota_controller_crq_hard{crq_name="other", resource="pods"}
         values: 10x12
       - series: pac_quota_controller_crq_report_only{crq_name="other"}
+        values: 0x12
+      # multi: same CRQ name on two clusters; only c1 is over hard (11/10), c2 is at 50/100.
+      - series: pac_quota_controller_crq_used{cluster="c1", crq_name="multi", namespace="tenant-m", resource="pods"}
+        values: 11x12
+      - series: pac_quota_controller_crq_hard{cluster="c1", crq_name="multi", resource="pods"}
+        values: 10x12
+      - series: pac_quota_controller_crq_report_only{cluster="c1", crq_name="multi"}
+        values: 0x12
+      - series: pac_quota_controller_crq_used{cluster="c2", crq_name="multi", namespace="tenant-m", resource="pods"}
+        values: 50x12
+      - series: pac_quota_controller_crq_hard{cluster="c2", crq_name="multi", resource="pods"}
+        values: 100x12
+      - series: pac_quota_controller_crq_report_only{cluster="c2", crq_name="multi"}
         values: 0x12
       # ro: ReportOnly, over hard.
       - series: pac_quota_controller_crq_used{crq_name="ro", resource="pods"}
@@ -51,9 +64,19 @@ tests:
               severity: critical
               crq_name: other
               resource: pods
+              namespace: pac-quota-controller
             exp_annotations:
               summary: ClusterResourceQuota limit breached
               description: "ClusterResourceQuota other has exceeded its assigned limit for resource pods."
+          - exp_labels:
+              severity: critical
+              cluster: c1
+              crq_name: multi
+              resource: pods
+              namespace: tenant-m
+            exp_annotations:
+              summary: ClusterResourceQuota limit breached
+              description: "ClusterResourceQuota multi has exceeded its assigned limit for resource pods."
       - eval_time: 23h
         alertname: CrqResourcePressure
         exp_alerts: []

@@ -40,15 +40,21 @@ CRQ's owner chose.
   `crq_used / crq_hard`.
 * The ServiceMonitor scraping the controller sets `honorLabels: true`, so the exported `namespace` wins over the
   scrape target's. This replaces the per-metric `exported_namespace` relabels in `pac`.
-* A CRQ without the annotation keeps the controller's namespace and goes to Alertmanager's default route, as before.
+* A CRQ without the annotation exports the controller's own namespace (`POD_NAMESPACE`), never an empty label, so it
+  keeps today's routing and any route or silence matching `namespace="pac-quota-controller"` still applies.
+* The expression groups by `cluster` too, so an evaluator that sees several clusters doesn't mix CRQs of the same name.
 * `pac-namespaces` sets the annotation for every CRQ it renders (`chart-crq`, `jsonnet/namespaces.libsonnet`).
 
 ### Consequences
 
 * Good, because one breach is one page, sent to the team that owns the quota.
 * Good, because the routing contract is an annotation the CRQ author controls, not label plumbing in the scrape config.
-* Bad, because the CRQ author must keep the annotation pointing at a namespace that exists and has PagerDuty enabled.
-  A wrong value falls back to the default route, so it fails toward Watchtower, not toward silence.
+* Bad, because the CRQ author must keep the annotation pointing at the right namespace. Only a namespace with no
+  matching Alertmanager route falls back to the default route (Watchtower). A namespace that exists with PagerDuty
+  disabled matches its own `null` receiver and the alert is dropped; another team's namespace pages that team.
+* Bad, because `honorLabels` also changes `pac_quota_controller_crq_usage`: new samples have the tenant `namespace`
+  and no `exported_namespace`. Dashboards must filter on `namespace`, which older samples also carry (the old relabel
+  set it).
 
 ### Confirmation
 
