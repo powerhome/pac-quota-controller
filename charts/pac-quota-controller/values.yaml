@@ -122,8 +122,9 @@ prometheus:
       quotaBreach:
         enable: true
         for: 1m
+      # Leading indicator ahead of a breach. Disabled by default: review what fires before it pages teams.
       resourcePressure:
-        enable: true
+        enable: false
         for: 24h
       highLatency:
         enable: true

@@ -29,6 +29,13 @@ tests:
         values: 10x12
       - series: pac_quota_controller_crq_report_only{crq_name="other"}
         values: 0x12
+      # scraped: owner arrives as exported_namespace (ServiceMonitor without honorLabels), over hard.
+      - series: pac_quota_controller_crq_used{crq_name="scraped", namespace="pac-quota-controller", exported_namespace="tenant-b", resource="pods"}
+        values: 11x12
+      - series: pac_quota_controller_crq_hard{crq_name="scraped", namespace="pac-quota-controller", resource="pods"}
+        values: 10x12
+      - series: pac_quota_controller_crq_report_only{crq_name="scraped", namespace="pac-quota-controller"}
+        values: 0x12
       # ro: ReportOnly, over hard.
       - series: pac_quota_controller_crq_used{crq_name="ro", resource="pods"}
         values: 11x12
@@ -54,6 +61,14 @@ tests:
             exp_annotations:
               summary: ClusterResourceQuota limit breached
               description: "ClusterResourceQuota other has exceeded its assigned limit for resource pods."
+          - exp_labels:
+              severity: critical
+              crq_name: scraped
+              resource: pods
+              namespace: tenant-b
+            exp_annotations:
+              summary: ClusterResourceQuota limit breached
+              description: "ClusterResourceQuota scraped has exceeded its assigned limit for resource pods."
       - eval_time: 23h
         alertname: CrqResourcePressure
         exp_alerts: []

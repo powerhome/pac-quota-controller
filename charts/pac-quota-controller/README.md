@@ -156,17 +156,17 @@ This chart can optionally deploy a `PrometheusRule` resource containing alerting
 Default alerts include:
 - `QuotaControllerReconcileErrors`: Fires when reconciliation errors are detected.
 - `QuotaBreached`: Fires when a ClusterResourceQuota limit is breached (usage > 100%).
-- `CrqResourcePressure`: Fires when a ClusterResourceQuota resource has held above 95% usage continuously for `resourcePressure.for` (default 24h).
+- `CrqResourcePressure`: Fires when a ClusterResourceQuota resource has held above 95% usage continuously for `resourcePressure.for` (default 24h, disabled by default).
+- `HighAggregationLatency`: Fires when resource aggregation takes longer than the configured threshold.
+- `QuotaControllerDown`: Fires when the controller manager deployment has no ready replicas.
 
-Both CRQ alerts skip `ReportOnly` CRQs. To route them per namespace in Alertmanager, annotate the CRQ with its owner namespace; it becomes the alerts' `namespace` label (requires the chart's ServiceMonitor, which honors metric labels):
+Both CRQ alerts skip `ReportOnly` CRQs. To route them per namespace in Alertmanager, annotate the CRQ with its owner namespace; it becomes the alerts' `namespace` label. CRQs without the annotation keep the controller's namespace and fall to Alertmanager's default route.
 
 ```yaml
 metadata:
   annotations:
     quota.powerapp.cloud/owner-namespace: my-team
 ```
-- `HighAggregationLatency`: Fires when resource aggregation takes longer than the configured threshold.
-- `QuotaControllerDown`: Fires when the controller manager deployment has no ready replicas.
 
 You can configure and enable/disable individual rules via `values.yaml`:
 
@@ -342,7 +342,7 @@ If you choose not to use cert-manager (`certmanager.enable: false`), you must pr
 | prometheus.alerting.rules.reconcileErrors.enable | bool | `true` |  |
 | prometheus.alerting.rules.reconcileErrors.for | string | `"5m"` |  |
 | prometheus.alerting.rules.reconcileErrors.threshold | int | `0` |  |
-| prometheus.alerting.rules.resourcePressure.enable | bool | `true` |  |
+| prometheus.alerting.rules.resourcePressure.enable | bool | `false` |  |
 | prometheus.alerting.rules.resourcePressure.for | string | `"24h"` |  |
 | prometheus.alerting.rules.webhookBadRequest.enable | bool | `true` |  |
 | prometheus.alerting.rules.webhookBadRequest.for | string | `"10m"` |  |
