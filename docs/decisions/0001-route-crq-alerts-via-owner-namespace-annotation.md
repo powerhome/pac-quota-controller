@@ -31,14 +31,15 @@ Which namespace should a CRQ-level alert carry, and who decides it?
 ## Decision Outcome
 
 Chosen option: "Owner-namespace annotation on the CRQ", because it gives one alert per breach, sent to a namespace the
-CRQ's owner chose, and it doesn't depend on how Prometheus scrapes the controller.
+CRQ's owner chose.
 
 * The controller reads `quota.powerapp.cloud/owner-namespace` (`api/v1alpha1.OwnerNamespaceAnnotation`) and exports it
   as the `namespace` label of `pac_quota_controller_crq_used` (`internal/controller/clusterresourcequota_controller.go`,
   `pkg/metrics/metrics.go`). A changed owner drops the old series (`metrics.SetCRQOwner`).
 * Both alerts use `chart.crqUsageAlertExpr` (`charts/pac-quota-controller/templates/_helpers.tpl`), computed from
-  `crq_used / crq_hard`. It copies `exported_namespace` back to `namespace`, so it works with or without
-  `honorLabels` on the ServiceMonitor.
+  `crq_used / crq_hard`.
+* The ServiceMonitor scraping the controller sets `honorLabels: true`, so the exported `namespace` wins over the
+  scrape target's. This replaces the per-metric `exported_namespace` relabels in `pac`.
 * A CRQ without the annotation keeps the controller's namespace and goes to Alertmanager's default route, as before.
 * `pac-namespaces` sets the annotation for every CRQ it renders (`chart-crq`, `jsonnet/namespaces.libsonnet`).
 
@@ -52,7 +53,7 @@ CRQ's owner chose, and it doesn't depend on how Prometheus scrapes the controlle
 ### Confirmation
 
 `make test-alerts` runs promtool tests (`test/prometheus/alertingrules_test.yaml`) that check the owner reaches the
-alert's `namespace` label in both the honored-label and `exported_namespace` forms. In production, `QuotaBreached`
+alert's `namespace` label. In production, `QuotaBreached`
 incidents should land on the owner's PagerDuty service, not the cluster catchall.
 
 ## Pros and Cons of the Options
@@ -73,6 +74,8 @@ incidents should land on the owner's PagerDuty service, not the cluster catchall
 ### Extend the `exported_namespace` relabel
 
 * Bad, because the aggregate metrics have no tenant namespace to relabel. This is what caused the problem.
+* Bad, because every new namespaced metric needs another relabel rule. `honorLabels: true` covers all of them; the
+  controller exports no other label that collides with a target label (`job`, `instance`, `pod`, `service`, ...).
 
 ## More Information
 

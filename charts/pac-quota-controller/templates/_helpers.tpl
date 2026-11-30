@@ -79,11 +79,9 @@ owner namespace annotation) for per-namespace Alertmanager routing.
 */}}
 {{- define "chart.crqUsageAlertExpr" -}}
 # max by drops the pod label, so a controller rollout doesn't reset `for`; hard=0 is skipped.
-# Without honorLabels, Prometheus scrapes the owner as exported_namespace; label_replace moves it back.
+# Needs honorLabels on the ServiceMonitor so namespace is the owner, not the controller's namespace.
 (
-  max by (crq_name, namespace, resource) (
-    label_replace(pac_quota_controller_crq_used, "namespace", "$1", "exported_namespace", "(.+)")
-  )
+  max by (crq_name, namespace, resource) (pac_quota_controller_crq_used)
   / on(crq_name, resource) group_left max by (crq_name, resource) (pac_quota_controller_crq_hard > 0)
 ) > {{ .threshold }}
 and on(crq_name) max by (crq_name) (pac_quota_controller_crq_report_only) == 0
