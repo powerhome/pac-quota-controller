@@ -71,3 +71,20 @@ app.kubernetes.io/instance: {{ .Release.Name }}
     $hasValidating = true }}{{- end }}
 {{- end }}
 {{ $hasValidating }}}}{{- end }}
+
+
+{{/*
+CRQ usage ratio above .threshold, excluding ReportOnly CRQs. Keeps crq_used's namespace label (the CRQ's
+owner namespace annotation) for per-namespace Alertmanager routing.
+*/}}
+{{- define "chart.crqUsageAlertExpr" -}}
+# max by drops the pod label, so a controller rollout doesn't reset `for`; hard=0 is skipped.
+# Needs honorLabels on the ServiceMonitor so namespace is the owner, not the controller's namespace.
+# cluster stays in every grouping so a multi-cluster evaluator doesn't mix the same CRQ name across clusters.
+(
+  max by (cluster, crq_name, namespace, resource) (pac_quota_controller_crq_used)
+  / on(cluster, crq_name, resource) group_left
+    max by (cluster, crq_name, resource) (pac_quota_controller_crq_hard > 0)
+) > {{ .threshold }}
+and on(cluster, crq_name) max by (cluster, crq_name) (pac_quota_controller_crq_report_only) == 0
+{{- end }}

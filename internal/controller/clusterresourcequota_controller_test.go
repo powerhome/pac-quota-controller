@@ -1809,9 +1809,19 @@ var _ = Describe("CRQTotalUsage metric labels", func() {
 })
 
 var _ = Describe("Absolute usage metric labels", func() {
-	It("CRQHard and CRQUsed accept exactly (crq_name, resource), same shape as CRQTotalUsage", func() {
+	It("CRQHard accepts exactly (crq_name, resource), same shape as CRQTotalUsage", func() {
 		metrics.CRQHard.WithLabelValues("crq-a", "requests.cpu").Set(4)
-		metrics.CRQUsed.WithLabelValues("crq-a", "requests.cpu").Set(2)
+	})
+
+	It("CRQUsed accepts exactly (crq_name, namespace, resource), namespace being the owner", func() {
+		metrics.CRQUsed.WithLabelValues("crq-a", "", "requests.cpu").Set(2)
+	})
+
+	It("uses the owner annotation, falling back to the controller's namespace", func() {
+		crq := &quotav1alpha1.ClusterResourceQuota{}
+		Expect(crqOwnerNamespace(crq, "pac-quota-controller")).To(Equal("pac-quota-controller"))
+		crq.Annotations = map[string]string{quotav1alpha1.OwnerNamespaceAnnotation: "tenant-app"}
+		Expect(crqOwnerNamespace(crq, "pac-quota-controller")).To(Equal("tenant-app"))
 	})
 })
 
