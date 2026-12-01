@@ -342,7 +342,7 @@ PROMTOOL_IMAGE ?= prom/prometheus:v3.7.2
 test-alerts: $(LOCALBIN) ## Unit-test the chart's alerting rules with promtool (needs docker, helm, yq).
 	helm template t charts/pac-quota-controller --set prometheus.enable=true,prometheus.alerting.enable=true,prometheus.alerting.rules.resourcePressure.enable=true \
 		-s templates/prometheus/alertingrules.yaml | yq '.spec' > $(LOCALBIN)/alertingrules.yaml
-	docker run --rm -v $(CURDIR):/w -v $(LOCALBIN)/alertingrules.yaml:/w/bin/alertingrules.yaml:ro -w /w \
+	docker run --rm -v $(CURDIR):/w -v $(abspath $(LOCALBIN)/alertingrules.yaml):/w/bin/alertingrules.yaml:ro -w /w \
 		--entrypoint promtool $(PROMTOOL_IMAGE) test rules test/prometheus/alertingrules_test.yaml
 
 .PHONY: helm-lint

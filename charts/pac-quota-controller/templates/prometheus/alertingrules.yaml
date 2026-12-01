@@ -38,7 +38,7 @@ spec:
         - alert: CrqResourcePressure
           annotations:
             summary: ClusterResourceQuota resource under sustained pressure
-            description: "ClusterResourceQuota {{`{{ $labels.crq_name }}`}} on {{`{{ $externalLabels.cluster }}`}} has held resource {{`{{ $labels.resource }}`}} continuously above 95% for at least {{ .Values.prometheus.alerting.rules.resourcePressure.for }}."
+            description: "ClusterResourceQuota {{`{{ $labels.crq_name }}`}} on {{`{{ or $labels.cluster $externalLabels.cluster }}`}} has held resource {{`{{ $labels.resource }}`}} continuously above 95% for at least {{ .Values.prometheus.alerting.rules.resourcePressure.for }}."
           expr: |
             {{- include "chart.crqUsageAlertExpr" (dict "root" . "threshold" 0.95) | nindent 12 }}
           # Requires continuous pressure for the full duration; doesn't fire for intermittent spikes.

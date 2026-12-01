@@ -42,6 +42,13 @@ tests:
         values: 100x12
       - series: pac_quota_controller_crq_report_only{cluster="c2", crq_name="multi"}
         values: 0x12
+      # press: sample carries cluster c1, which differs from the evaluator's cluster (test).
+      - series: pac_quota_controller_crq_used{cluster="c1", crq_name="press", namespace="tenant-p", resource="pods"}
+        values: 97x299 50x12
+      - series: pac_quota_controller_crq_hard{cluster="c1", crq_name="press", resource="pods"}
+        values: 100x311
+      - series: pac_quota_controller_crq_report_only{cluster="c1", crq_name="press"}
+        values: 0x311
       # ro: ReportOnly, over hard.
       - series: pac_quota_controller_crq_used{crq_name="ro", resource="pods"}
         values: 11x12
@@ -91,6 +98,15 @@ tests:
             exp_annotations:
               summary: ClusterResourceQuota resource under sustained pressure
               description: "ClusterResourceQuota app on test has held resource requests.cpu continuously above 95% for at least 24h."
+          - exp_labels:
+              severity: warning
+              cluster: c1
+              crq_name: press
+              resource: pods
+              namespace: tenant-p
+            exp_annotations:
+              summary: ClusterResourceQuota resource under sustained pressure
+              description: "ClusterResourceQuota press on c1 has held resource pods continuously above 95% for at least 24h."
       - eval_time: 25h30m
         alertname: CrqResourcePressure
         exp_alerts: []
