@@ -27,7 +27,7 @@ var _ = Describe("Scoped ClusterResourceQuota Tests", func() {
 		hard quotav1alpha1.ResourceList,
 		scopes []corev1.ResourceQuotaScope,
 		sel *corev1.ScopeSelector,
-	) *quotav1alpha1.ClusterResourceQuota {
+	) {
 		crq := &quotav1alpha1.ClusterResourceQuota{
 			ObjectMeta: metav1.ObjectMeta{Name: name},
 			Spec: quotav1alpha1.ClusterResourceQuotaSpec{
@@ -39,7 +39,6 @@ var _ = Describe("Scoped ClusterResourceQuota Tests", func() {
 		}
 		Expect(k8sClient.Create(ctx, crq)).To(Succeed())
 		DeferCleanup(func() { _ = k8sClient.Delete(ctx, crq) })
-		return crq
 	}
 
 	BeforeEach(func() {
